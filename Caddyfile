@@ -1,0 +1,11 @@
+bfcontract.site {
+  reverse_proxy 127.0.0.1:3000
+}
+
+login.bfcontract.site {
+  reverse_proxy 127.0.0.1:3000
+}
+
+admin.bfcontract.site {
+  reverse_proxy 127.0.0.1:3000
+}

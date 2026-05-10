@@ -28,6 +28,7 @@
       </section>
     </main>
 
+    <script src="./runtime-config.js"></script>
     <script>
       const form = document.querySelector("#loginForm");
       const message = document.querySelector(".form-message");
@@ -54,7 +55,7 @@
             throw new Error(result.message || "登入失敗。");
           }
 
-          window.location.href = "/admin.html";
+          window.location.href = window.ADMIN_ORIGIN ? `${window.ADMIN_ORIGIN}/admin.html` : "/admin.html";
         } catch (error) {
           message.textContent = error.message;
         } finally {

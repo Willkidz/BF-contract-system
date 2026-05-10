@@ -83,7 +83,30 @@ ADMIN_USERNAME=admin
 ADMIN_PASSWORD_HASH=上一步產生的bcrypt雜湊
 NODE_ENV=production
 PORT=3000
+COOKIE_SECURE=true
+COOKIE_DOMAIN=.bfcontract.site
+PUBLIC_ORIGIN=https://bfcontract.site
+LOGIN_ORIGIN=https://login.bfcontract.site
+ADMIN_ORIGIN=https://admin.bfcontract.site
 ```
+
+## 正式網域
+
+正式部署預設三個網域：
+
+- 前台：`https://bfcontract.site`
+- 登入：`https://login.bfcontract.site`
+- 後台：`https://admin.bfcontract.site`
+
+DNS 需要設定三筆 A Record 到 VPS IP：
+
+```text
+@      -> VPS IP
+login  -> VPS IP
+admin  -> VPS IP
+```
+
+如果使用 Caddy，專案內的 `Caddyfile` 已包含三個網域的反向代理設定。
 
 ## 功能
 

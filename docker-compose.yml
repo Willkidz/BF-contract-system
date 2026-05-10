@@ -3,12 +3,16 @@ services:
     build: .
     container_name: contract-system
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
-      NODE_ENV: production
-      PORT: 3000
-      SESSION_SECRET: local-docker-change-before-vps-deploy
-      COOKIE_SECURE: "false"
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-3000}
+      SESSION_SECRET: ${SESSION_SECRET:-local-docker-change-before-vps-deploy}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+      LOGIN_ORIGIN: ${LOGIN_ORIGIN:-}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:-}
     volumes:
       - ./data:/app/data
     restart: unless-stopped

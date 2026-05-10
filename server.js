@@ -12,6 +12,10 @@ const SESSION_SECRET = process.env.SESSION_SECRET || "change-this-session-secret
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || bcrypt.hashSync("admin123", 12);
 const COOKIE_SECURE = process.env.COOKIE_SECURE === "true";
+const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || undefined;
+const PUBLIC_ORIGIN = process.env.PUBLIC_ORIGIN || "";
+const LOGIN_ORIGIN = process.env.LOGIN_ORIGIN || "";
+const ADMIN_ORIGIN = process.env.ADMIN_ORIGIN || "";
 const FIXED_CONTRACT_AMOUNT = 5000;
 const agreementText =
   "我已詳細閱讀並完全理解本協議的所有內容，並自願同意接受本協議的所有條款和條件。我確認已充分了解相關的權利、義務和風險，並願意承擔相應的法律責任。";
@@ -137,6 +141,7 @@ app.use(
     resave: false,
     saveUninitialized: false,
     cookie: {
+      domain: COOKIE_DOMAIN,
       httpOnly: true,
       maxAge: 1000 * 60 * 60 * 8,
       sameSite: "lax",
@@ -193,7 +198,7 @@ app.post("/api/auth/logout", requireAuth, (req, res) => {
       return;
     }
 
-    res.clearCookie("contract_admin_sid");
+    res.clearCookie("contract_admin_sid", { domain: COOKIE_DOMAIN });
     res.json({ ok: true });
   });
 });
@@ -406,19 +411,54 @@ app.get("/app.js", (req, res) => {
   res.sendFile(path.join(__dirname, "app.js"));
 });
 
+app.get("/runtime-config.js", (req, res) => {
+  res.type("application/javascript");
+  res.send(`window.ADMIN_ORIGIN = ${JSON.stringify(ADMIN_ORIGIN)};`);
+});
+
 app.get("/", (req, res) => {
+  if (isLoginHost(req)) {
+    res.redirect("/login.html");
+    return;
+  }
+
+  if (isAdminHost(req)) {
+    res.redirect("/admin.html");
+    return;
+  }
+
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
 app.get("/index.html", (req, res) => {
+  if (isLoginHost(req)) {
+    res.redirect("/login.html");
+    return;
+  }
+
+  if (isAdminHost(req)) {
+    res.redirect("/admin.html");
+    return;
+  }
+
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
 app.get("/login.html", redirectIfAuthenticated, (req, res) => {
+  if (isPublicHost(req)) {
+    res.redirect(loginUrl(req));
+    return;
+  }
+
   res.sendFile(path.join(__dirname, "login.html"));
 });
 
 app.get(["/admin", "/admin.html"], requirePageAuth, (req, res) => {
+  if (!isAdminHost(req) && ADMIN_ORIGIN) {
+    res.redirect(adminUrl(req));
+    return;
+  }
+
   res.sendFile(path.join(__dirname, "admin.html"));
 });
 
@@ -455,16 +495,48 @@ function requirePageAuth(req, res, next) {
     return;
   }
 
-  res.redirect("/login.html");
+  res.redirect(loginUrl(req));
 }
 
 function redirectIfAuthenticated(req, res, next) {
   if (req.session.admin) {
-    res.redirect("/admin.html");
+    res.redirect(adminUrl(req));
     return;
   }
 
   next();
+}
+
+function requestHost(req) {
+  return String(req.headers.host || "").split(":")[0].toLowerCase();
+}
+
+function originHost(origin) {
+  try {
+    return origin ? new URL(origin).hostname.toLowerCase() : "";
+  } catch {
+    return "";
+  }
+}
+
+function isPublicHost(req) {
+  return PUBLIC_ORIGIN && requestHost(req) === originHost(PUBLIC_ORIGIN);
+}
+
+function isLoginHost(req) {
+  return LOGIN_ORIGIN && requestHost(req) === originHost(LOGIN_ORIGIN);
+}
+
+function isAdminHost(req) {
+  return ADMIN_ORIGIN && requestHost(req) === originHost(ADMIN_ORIGIN);
+}
+
+function loginUrl(req) {
+  return LOGIN_ORIGIN ? `${LOGIN_ORIGIN}/login.html` : "/login.html";
+}
+
+function adminUrl(req) {
+  return ADMIN_ORIGIN ? `${ADMIN_ORIGIN}/admin.html` : "/admin.html";
 }
 
 function createContractNumber() {
