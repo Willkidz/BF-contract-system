@@ -1,0 +1,14 @@
+services:
+  contract-system:
+    build: .
+    container_name: contract-system
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      SESSION_SECRET: local-docker-change-before-vps-deploy
+      COOKIE_SECURE: "false"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

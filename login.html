@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>管理員登入｜電子簽約系統</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="login-page">
+      <section class="login-card">
+        <h1>博富線上簽約管理後台</h1>
+
+        <form id="loginForm" class="contract-form">
+          <label>
+            <span>帳號 <em class="required-mark">*</em></span>
+            <input id="username" name="username" type="text" autocomplete="username" required />
+          </label>
+
+          <label>
+            <span>密碼 <em class="required-mark">*</em></span>
+            <input id="password" name="password" type="password" autocomplete="current-password" required />
+          </label>
+
+          <button class="primary-button" type="submit">登入後台</button>
+          <p class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      const form = document.querySelector("#loginForm");
+      const message = document.querySelector(".form-message");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const submitButton = form.querySelector("button[type='submit']");
+        submitButton.disabled = true;
+        message.textContent = "登入中...";
+
+        try {
+          const formData = new FormData(form);
+          const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: formData.get("username"),
+              password: formData.get("password"),
+            }),
+          });
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || "登入失敗。");
+          }
+
+          window.location.href = "/admin.html";
+        } catch (error) {
+          message.textContent = error.message;
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

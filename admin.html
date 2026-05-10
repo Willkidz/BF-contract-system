@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>管理後台｜電子簽約系統</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-page="admin">
+    <header class="site-header">
+      <a class="brand" href="./admin.html" aria-label="管理後台">
+        <span class="brand-mark">管</span>
+        <span>管理後台</span>
+      </a>
+      <button id="menuToggle" class="hamburger-button" type="button" aria-label="開啟管理選單" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <nav id="adminMenu" class="admin-menu" aria-label="管理選單">
+        <div class="admin-menu-head">
+          <strong>管理選單</strong>
+          <button id="menuClose" type="button" aria-label="關閉管理選單">×</button>
+        </div>
+        <button type="button" data-admin-nav="contracts">簽屬紀錄</button>
+        <button type="button" data-admin-nav="users">後台管理者清單</button>
+        <button type="button" data-admin-nav="logout">登出</button>
+      </nav>
+      <div id="menuOverlay" class="menu-overlay" hidden></div>
+    </header>
+
+    <main id="app" class="app-shell"></main>
+
+    <template id="admin-template">
+      <section class="admin-layout">
+        <section class="admin-main">
+          <section data-admin-view="contracts">
+            <div class="admin-toolbar">
+            <div>
+              <p class="eyebrow">Dashboard</p>
+              <h2>簽署紀錄</h2>
+            </div>
+            <div class="admin-actions">
+              <input id="contractSearch" type="search" placeholder="搜尋合約編號、借用人、身分證字號" />
+              <label class="page-size-control">
+                <span>顯示列數</span>
+                <select id="pageSizeSelect">
+                  <option value="10" selected>10列</option>
+                  <option value="20">20列</option>
+                  <option value="50">50列</option>
+                  <option value="100">100列</option>
+                </select>
+              </label>
+              <button class="ghost-button" type="button" data-seed-records>建立示範資料</button>
+            </div>
+            </div>
+
+            <div class="admin-content">
+            <article class="panel table-panel">
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>合約編號</th>
+                      <th>借用人</th>
+                      <th>身份證字號</th>
+                      <th>金額</th>
+                      <th>簽屬日期</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="contractsTable"></tbody>
+                </table>
+              </div>
+              <p id="emptyState" class="empty-state">目前尚無簽署紀錄。</p>
+              <div id="contractsPagination" class="pagination" aria-label="合約列表分頁"></div>
+            </article>
+
+            <aside class="panel detail-panel">
+              <div class="section-title">
+                <p class="eyebrow">Preview</p>
+                <h2>合約詳情</h2>
+              </div>
+              <div id="contractDetail" class="contract-detail"></div>
+              <button class="primary-button" type="button" data-print-contract>列印 HTML</button>
+            </aside>
+            </div>
+          </section>
+
+          <section data-admin-view="users" hidden>
+            <div class="admin-toolbar">
+              <div>
+                <p class="eyebrow">Administrators</p>
+                <h2>後台管理者清單</h2>
+              </div>
+              <span class="hint">僅總權限帳號可新增員工帳號、刪除帳號與修改密碼。</span>
+            </div>
+
+            <div class="admin-user-grid">
+              <article class="panel">
+                <div class="section-title">
+                  <h2>新增員工帳號</h2>
+                </div>
+                <form id="adminUserForm" class="contract-form">
+                  <label>
+                    <span>帳號 <em class="required-mark">*</em></span>
+                    <input id="newAdminUsername" name="username" type="text" autocomplete="off" required />
+                  </label>
+                  <label>
+                    <span>密碼 <em class="required-mark">*</em></span>
+                    <input id="newAdminPassword" name="password" type="password" autocomplete="new-password" required />
+                  </label>
+                  <button class="primary-button" type="submit">新增帳號</button>
+                  <p class="form-message" data-admin-user-message role="status" aria-live="polite"></p>
+                </form>
+              </article>
+
+              <article class="panel table-panel">
+                <div class="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>帳號</th>
+                        <th>權限</th>
+                        <th>建立時間</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminUsersTable"></tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+          </section>
+        </section>
+      </section>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

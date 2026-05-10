@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>電子簽約系統</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-page="signing">
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="電子簽約系統">
+        <span class="brand-mark">契</span>
+        <span>電子簽約系統</span>
+      </a>
+    </header>
+
+    <main id="app" class="app-shell"></main>
+
+    <template id="signing-template">
+      <section class="hero">
+        <div>
+          <h1>遊戲點數服務協議</h1>
+          <p>電子簽署系統。</p>
+        </div>
+        <div class="hero-card">
+          <span>今日日期</span>
+          <strong data-today-label></strong>
+        </div>
+      </section>
+
+      <section class="page-grid">
+        <article class="panel contract-panel">
+          <div class="contract-document">
+            <h3>遊戲點數服務協議（電子合約）</h3>
+
+            <div class="contract-summary">
+              <div class="contract-parties">
+                <p>服務提供方（甲方）： 博富</p>
+                <p>服務使用方（乙方）：________________</p>
+              </div>
+
+              <h4>【乙方資料】</h4>
+              <p>姓名：________________</p>
+              <p>合約生效日：2026-05-08</p>
+              <p>合約金額：5000 元 (相當於遊戲點數 500 點)</p>
+              <p>身分證字號：________________</p>
+            </div>
+
+            <h4>【合約內容】</h4>
+            <h4>第一條｜服務點數</h4>
+            <p>甲方同意提供乙方遊戲點數 500 點，乙方確認接受並依本協議使用之。</p>
+
+            <h4>第二條｜點數價值</h4>
+            <p>虛擬遊戲點數與新台幣比值為1:10。 舉例:遊戲點數1點兌換新台幣10元。</p>
+
+            <h4>第三條｜交付方式</h4>
+            <p>
+              本協議第一條所載之服務遊戲點數，甲方以遊戲點數方式匯入乙方指定之遊戲帳戶，服務點數應全額交付乙方，以及相關費用另行支付。乙方確認收訖後，視為交付完成。
+            </p>
+
+            <h4>第四條｜結算方式</h4>
+            <p>
+              本服務期間自點數交付當日起算，至下一個週一止（若交付日為週一，則為次週週一），期滿後，如乙方申請展延，應經甲方同意，並就展延期間及費用另行約定。
+            </p>
+
+            <h4>第五條｜點數結算</h4>
+            <p>
+              乙方應自第四條所定之服務期間屆滿時，應如數返還第一條所載之服務點數或相對應價值的新台幣。 乙方未依約履行者，應負損害賠償責任（含但不限於相關費用、訴訟費用及律師費）。
+            </p>
+
+            <h4>第六條｜違約責任</h4>
+            <p>
+              乙方如未依本協議履行義務，甲方得定相當期限催告乙方履行；逾期仍未履行者，乙方應賠償甲方因此所生之損害及必要費用（包括但不限於訴訟費用及律師費用）。
+            </p>
+
+            <h4>第七條｜風險聲明</h4>
+            <p>本服務屬娛樂性質，非投資、非存款，亦不保證任何收益或回報，相關風險由乙方自行承擔。</p>
+
+            <h4>第八條｜使用規範</h4>
+            <p>
+              乙方不得從事下列行為： 套利、對壓或任何不當操作、使用多帳號規避規則、影響平台公平或異常使用行為。 如經查證違反，甲方得逕行限制帳號、凍結點數、終止服務，並立即進行結算。
+            </p>
+
+            <h4>第九條｜送達條款</h4>
+            <p>雙方同意以通訊軟體（LINE）或乙方提供之聯絡資訊為通知方式，並視為合法送達。</p>
+
+            <h4>第十條｜其他</h4>
+            <p>本合約得以電子方式成立，具有與書面契約同等效力 本合約未盡事宜，依相關法令及誠信原則處理</p>
+
+            <h4>第十一條｜確認與不可撤銷聲明</h4>
+            <p>
+              乙方確認已充分閱讀並理解本協議全部內容，並於清楚認知相關權利義務及風險情況下，自主同意使用本服務。 乙方不得以未詳閱、誤解內容、或事後主張判斷能力不足等理由，否認本協議之效力或拒絕履行相關義務。
+            </p>
+
+            <aside class="contract-note">
+              <h4>法律風險提示：詐欺行為之法律責任</h4>
+              <p>法律原則：若乙方以虛構理由取得點數或金錢、明知無法歸還，仍詐取他人財物，構成詐欺罪。</p>
+
+              <p>常見行為態樣：</p>
+              <ul>
+                <li>以「先借後還」為名義，實則無意履行返還義務。</li>
+                <li>取得點數或款項後，刻意規避聯繫、封鎖對方或否認借款事實。</li>
+                <li>於不同平台重複進行類似行為，或使用虛假身份操作。</li>
+              </ul>
+              <p>法律後果：屬刑事案件，可處五年以下有期徒刑。 實務上若金額達數千至上萬元，警方多會受理報案。</p>
+            </aside>
+          </div>
+        </article>
+
+        <aside class="panel form-panel">
+          <div class="section-title">
+            <h2>乙方資料填寫</h2>
+          </div>
+
+          <form id="signing-form" class="contract-form">
+            <label>
+              <span>姓名 <em class="required-mark">*</em></span>
+              <input id="borrowerName" name="borrowerName" type="text" placeholder="請輸入姓名" required />
+            </label>
+
+            <label>
+              <span>合約生效日</span>
+              <input id="effectiveDate" name="effectiveDate" type="text" readonly aria-readonly="true" required />
+            </label>
+
+            <label>
+              <span>合約金額</span>
+              <input id="amount" name="amount" type="text" value="5000" readonly aria-readonly="true" required />
+            </label>
+
+            <label>
+              <span>身分證字號 <em class="required-mark">*</em></span>
+              <input
+                id="identityNumber"
+                name="identityNumber"
+                type="text"
+                placeholder="請輸入身分證字號"
+                maxlength="10"
+                pattern="[A-Za-z0-9]{10}"
+                title="身分證字號需為英文與數字共 10 碼"
+                required
+              />
+            </label>
+
+            <div class="signature-block">
+              <div class="signature-head">
+                <span>電子簽名 <em class="required-mark">*</em></span>
+                <button class="ghost-button" type="button" data-clear-signature>清除簽名</button>
+              </div>
+              <canvas id="signatureCanvas" width="760" height="260" aria-label="電子簽名區"></canvas>
+              <p class="hint">可使用手機觸控或滑鼠直接在框內簽名。</p>
+            </div>
+
+            <label class="agreement">
+              <input id="agreement" name="agreement" type="checkbox" required />
+              <span>
+                我已詳細閱讀並完全理解本協議的所有內容，並自願同意接受本協議的所有條款和條件。我確認已充分了解相關的權利、義務和風險，並願意承擔相應的法律責任。
+              </span>
+            </label>
+
+            <button class="primary-button" type="submit">送出並完成簽署</button>
+            <p class="form-message" role="status" aria-live="polite"></p>
+          </form>
+        </aside>
+      </section>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
