@@ -1,4 +1,5 @@
 const FIXED_CONTRACT_AMOUNT = 5000;
+const TAIWAN_TIME_ZONE = "Asia/Taipei";
 
 const app = document.querySelector("#app");
 const routeLinks = document.querySelectorAll("[data-route-link]");
@@ -73,12 +74,43 @@ function logoutAdmin() {
   return apiRequest("/api/auth/logout", { method: "POST" });
 }
 
+function getTaiwanDateParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TAIWAN_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+
+  return parts.reduce((result, part) => {
+    if (part.type !== "literal") {
+      result[part.type] = part.value;
+    }
+    return result;
+  }, {});
+}
+
 function getToday() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
+  const { year, month, day } = getTaiwanDateParts();
   return `${year}-${month}-${day}`;
+}
+
+function applySigningDate(root, dateValue = getToday()) {
+  const todayLabel = root.querySelector("[data-today-label]");
+  const effectiveDateInput = root.querySelector("#effectiveDate");
+  const contractDateLabel = root.querySelector("[data-contract-effective-date]");
+
+  if (todayLabel) {
+    todayLabel.textContent = formatDisplayDate(dateValue);
+  }
+
+  if (effectiveDateInput) {
+    effectiveDateInput.value = dateValue;
+  }
+
+  if (contractDateLabel) {
+    contractDateLabel.textContent = dateValue;
+  }
 }
 
 function formatDisplayDate(dateValue) {
@@ -119,18 +151,15 @@ function renderSigning() {
   app.innerHTML = "";
   app.appendChild(cloneTemplate("#signing-template"));
 
-  const today = getToday();
-  const todayLabel = app.querySelector("[data-today-label]");
-  const effectiveDate = app.querySelector("#effectiveDate");
   const form = app.querySelector("#signing-form");
   const message = app.querySelector(".form-message");
   const canvas = app.querySelector("#signatureCanvas");
   const clearButton = app.querySelector("[data-clear-signature]");
+  const amountInput = app.querySelector("#amount");
   const signaturePad = createSignaturePad(canvas);
 
-  todayLabel.textContent = formatDisplayDate(today);
-  effectiveDate.value = today;
-  app.querySelector("#amount").value = FIXED_CONTRACT_AMOUNT;
+  applySigningDate(app);
+  amountInput.value = FIXED_CONTRACT_AMOUNT;
 
   clearButton.addEventListener("click", () => {
     signaturePad.clear();
@@ -139,6 +168,7 @@ function renderSigning() {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    applySigningDate(app);
     const formData = new FormData(form);
     const borrowerName = String(formData.get("borrowerName") || "").trim();
     const identityNumber = String(formData.get("identityNumber") || "").trim().toUpperCase();
@@ -184,8 +214,8 @@ function renderSigning() {
       });
 
       form.reset();
-      effectiveDate.value = today;
-      app.querySelector("#amount").value = FIXED_CONTRACT_AMOUNT;
+      applySigningDate(app);
+      amountInput.value = FIXED_CONTRACT_AMOUNT;
       signaturePad.clear();
       renderSigningSuccess({
         ...record,
@@ -201,8 +231,10 @@ function renderSigning() {
 
 function renderSigningSuccess(record) {
   const completedAt = new Date(record.completedAt || record.createdAt || Date.now());
-  const signedDate = getToday();
-  const signedTime = completedAt.toLocaleTimeString("zh-TW", { hour12: false });
+  const signedDate = record.signedDate || record.effectiveDate || getToday();
+  const signedTime = Number.isNaN(completedAt.getTime())
+    ? "--:--:--"
+    : completedAt.toLocaleTimeString("zh-TW", { hour12: false, timeZone: TAIWAN_TIME_ZONE });
 
   app.innerHTML = `
     <section class="success-page">

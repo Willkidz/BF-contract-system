@@ -17,6 +17,7 @@ const PUBLIC_ORIGIN = process.env.PUBLIC_ORIGIN || "";
 const LOGIN_ORIGIN = process.env.LOGIN_ORIGIN || "";
 const ADMIN_ORIGIN = process.env.ADMIN_ORIGIN || "";
 const FIXED_CONTRACT_AMOUNT = 5000;
+const TAIWAN_TIME_ZONE = "Asia/Taipei";
 const agreementText =
   "我已詳細閱讀並完全理解本協議的所有內容，並自願同意接受本協議的所有條款和條件。我確認已充分了解相關的權利、義務和風險，並願意承擔相應的法律責任。";
 
@@ -540,18 +541,31 @@ function adminUrl(req) {
 }
 
 function createContractNumber() {
-  const year = new Date().getFullYear();
+  const { year } = getTaiwanDateParts();
   const count = db
     .prepare("SELECT COUNT(*) AS count FROM contracts WHERE contract_number LIKE ?")
     .get(`C-${year}-%`).count;
   return `C-${year}-${String(count + 1).padStart(3, "0")}`;
 }
 
+function getTaiwanDateParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TAIWAN_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+
+  return parts.reduce((result, part) => {
+    if (part.type !== "literal") {
+      result[part.type] = part.value;
+    }
+    return result;
+  }, {});
+}
+
 function getToday() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
+  const { year, month, day } = getTaiwanDateParts();
   return `${year}-${month}-${day}`;
 }
 
