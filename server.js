@@ -234,6 +234,11 @@ app.post("/api/contracts", (req, res) => {
     return;
   }
 
+  if (!hasValidSignatureImage(signatureImage)) {
+    res.status(400).json({ message: "電子簽名無效，請重新手寫簽名後再送出。" });
+    return;
+  }
+
   if (!/^[A-Z0-9]{10}$/.test(identityNumber)) {
     res.status(400).json({ message: "身分證格式錯誤。" });
     return;
@@ -567,6 +572,24 @@ function getTaiwanDateParts(date = new Date()) {
 function getToday() {
   const { year, month, day } = getTaiwanDateParts();
   return `${year}-${month}-${day}`;
+}
+
+function hasValidSignatureImage(dataUrl) {
+  const match = /^data:image\/png;base64,(.+)$/i.exec(String(dataUrl || ""));
+  if (!match) return false;
+
+  let buffer;
+  try {
+    buffer = Buffer.from(match[1], "base64");
+  } catch {
+    return false;
+  }
+
+  if (buffer.length < 8 || buffer.toString("ascii", 1, 4) !== "PNG") {
+    return false;
+  }
+
+  return buffer.length >= 8000;
 }
 
 function toContractDto(row) {

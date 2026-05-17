@@ -145,10 +145,34 @@
             <div class="signature-block">
               <div class="signature-head">
                 <span>電子簽名 <em class="required-mark">*</em></span>
-                <button class="ghost-button" type="button" data-clear-signature>清除簽名</button>
               </div>
-              <canvas id="signatureCanvas" width="760" height="260" aria-label="電子簽名區"></canvas>
-              <p class="hint">可使用手機觸控或滑鼠直接在框內簽名。</p>
+              <button class="signature-open-button" type="button" data-open-signature-modal>
+                點此進行電子簽名
+              </button>
+              <p class="signature-status" data-signature-status>尚未完成簽名</p>
+              <div class="signature-preview-wrap is-hidden" data-signature-preview-wrap>
+                <img class="signature-preview-image" data-signature-preview alt="電子簽名預覽" />
+                <button class="ghost-button" type="button" data-resign-signature>重新簽名</button>
+              </div>
+              <p class="hint">請點擊按鈕開啟簽名視窗，手寫完成並確認後才可送出。</p>
+            </div>
+
+            <div class="signature-modal is-hidden" data-signature-modal role="dialog" aria-modal="true" aria-labelledby="signatureModalTitle">
+              <button class="signature-modal-backdrop" type="button" data-close-signature-modal aria-label="關閉簽名視窗"></button>
+              <article class="signature-modal-panel">
+                <header class="signature-modal-header">
+                  <h3 id="signatureModalTitle">電子簽名</h3>
+                  <button class="signature-modal-close" type="button" data-close-signature-modal aria-label="關閉">×</button>
+                </header>
+                <p class="hint">請在下方區域手寫簽名，需出現清楚黑色筆跡後才可確認。</p>
+                <canvas id="signatureModalCanvas" width="760" height="320" aria-label="電子簽名區"></canvas>
+                <p class="signature-modal-message" data-signature-modal-message role="status" aria-live="polite"></p>
+                <footer class="signature-modal-actions">
+                  <button class="ghost-button" type="button" data-clear-modal-signature>清除</button>
+                  <button class="ghost-button" type="button" data-close-signature-modal>取消</button>
+                  <button class="primary-button" type="button" data-confirm-signature disabled>確認簽名</button>
+                </footer>
+              </article>
             </div>
 
             <label class="agreement">

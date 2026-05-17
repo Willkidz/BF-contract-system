@@ -1,5 +1,7 @@
 const FIXED_CONTRACT_AMOUNT = 5000;
 const TAIWAN_TIME_ZONE = "Asia/Taipei";
+const SIGNATURE_MIN_INK_PIXELS = 180;
+const SIGNATURE_MIN_STROKE_DISTANCE = 60;
 
 const app = document.querySelector("#app");
 const routeLinks = document.querySelectorAll("[data-route-link]");
@@ -153,17 +155,92 @@ function renderSigning() {
 
   const form = app.querySelector("#signing-form");
   const message = app.querySelector(".form-message");
-  const canvas = app.querySelector("#signatureCanvas");
-  const clearButton = app.querySelector("[data-clear-signature]");
   const amountInput = app.querySelector("#amount");
-  const signaturePad = createSignaturePad(canvas);
+  const signatureModal = app.querySelector("[data-signature-modal]");
+  const signatureModalMessage = app.querySelector("[data-signature-modal-message]");
+  const signatureStatus = app.querySelector("[data-signature-status]");
+  const signaturePreviewWrap = app.querySelector("[data-signature-preview-wrap]");
+  const signaturePreview = app.querySelector("[data-signature-preview]");
+  const openSignatureButton = app.querySelector("[data-open-signature-modal]");
+  const resignSignatureButton = app.querySelector("[data-resign-signature]");
+  const modalCanvas = app.querySelector("#signatureModalCanvas");
+  const confirmSignatureButton = app.querySelector("[data-confirm-signature]");
+  let confirmedSignatureImage = "";
+  let modalSignaturePad = null;
 
   applySigningDate(app);
   amountInput.value = FIXED_CONTRACT_AMOUNT;
 
-  clearButton.addEventListener("click", () => {
-    signaturePad.clear();
+  function setConfirmedSignature(dataUrl) {
+    confirmedSignatureImage = dataUrl;
+    if (dataUrl) {
+      signatureStatus.textContent = "已完成電子簽名";
+      signatureStatus.classList.add("is-complete");
+      signaturePreview.src = dataUrl;
+      signaturePreviewWrap.classList.remove("is-hidden");
+      openSignatureButton.textContent = "重新進行電子簽名";
+    } else {
+      signatureStatus.textContent = "尚未完成簽名";
+      signatureStatus.classList.remove("is-complete");
+      signaturePreview.removeAttribute("src");
+      signaturePreviewWrap.classList.add("is-hidden");
+      openSignatureButton.textContent = "點此進行電子簽名";
+    }
+  }
+
+  function openSignatureModal() {
+    signatureModal.classList.remove("is-hidden");
+    document.body.classList.add("signature-modal-open");
+    signatureModalMessage.textContent = "請手寫簽名，需出現黑色筆跡後才可確認。";
+    confirmSignatureButton.disabled = true;
+
+    if (!modalSignaturePad) {
+      modalSignaturePad = createSignaturePad(modalCanvas, {
+        onValidityChange: (isValid) => {
+          confirmSignatureButton.disabled = !isValid;
+          signatureModalMessage.textContent = isValid
+            ? "簽名有效，請按「確認簽名」。"
+            : "請手寫簽名，需出現黑色筆跡後才可確認。";
+        },
+      });
+    } else {
+      modalSignaturePad.clear();
+    }
+
+    window.setTimeout(() => modalCanvas.focus(), 0);
+  }
+
+  function closeSignatureModal() {
+    signatureModal.classList.add("is-hidden");
+    document.body.classList.remove("signature-modal-open");
+    signatureModalMessage.textContent = "";
+    confirmSignatureButton.disabled = true;
+  }
+
+  openSignatureButton.addEventListener("click", openSignatureModal);
+  resignSignatureButton.addEventListener("click", () => {
+    setConfirmedSignature("");
+    openSignatureModal();
+  });
+
+  app.querySelectorAll("[data-close-signature-modal]").forEach((button) => {
+    button.addEventListener("click", closeSignatureModal);
+  });
+
+  app.querySelector("[data-clear-modal-signature]")?.addEventListener("click", () => {
+    modalSignaturePad?.clear();
+    signatureModalMessage.textContent = "請手寫簽名，需出現黑色筆跡後才可確認。";
+  });
+
+  confirmSignatureButton.addEventListener("click", () => {
+    if (!modalSignaturePad?.hasValidSignature()) {
+      signatureModalMessage.textContent = "簽名內容不足，請重新手寫黑色筆跡。";
+      return;
+    }
+
+    setConfirmedSignature(modalSignaturePad.getDataUrl());
     message.textContent = "";
+    closeSignatureModal();
   });
 
   form.addEventListener("submit", async (event) => {
@@ -191,8 +268,9 @@ function renderSigning() {
       return;
     }
 
-    if (!signaturePad.hasSignature()) {
-      message.textContent = "請先完成電子簽名。";
+    if (!confirmedSignatureImage || !hasValidSignatureDataUrl(confirmedSignatureImage)) {
+      message.textContent = "請先完成電子簽名並確認。";
+      openSignatureModal();
       return;
     }
 
@@ -210,13 +288,14 @@ function renderSigning() {
         borrowerName,
         identityNumber,
         agreementAccepted: Boolean(formData.get("agreement")),
-        signatureImage: canvas.toDataURL("image/png"),
+        signatureImage: confirmedSignatureImage,
       });
 
       form.reset();
       applySigningDate(app);
       amountInput.value = FIXED_CONTRACT_AMOUNT;
-      signaturePad.clear();
+      setConfirmedSignature("");
+      modalSignaturePad?.clear();
       renderSigningSuccess({
         ...record,
         completedAt: new Date().toISOString(),
@@ -285,22 +364,54 @@ function renderSigningSuccess(record) {
   app.querySelector("[data-back-signing]").addEventListener("click", renderSigning);
 }
 
-function createSignaturePad(canvas) {
+function countInkPixels(ctx, canvas) {
+  const { width, height } = canvas;
+  if (!width || !height) return 0;
+
+  const imageData = ctx.getImageData(0, 0, width, height);
+  const { data } = imageData;
+  let inkPixels = 0;
+
+  for (let index = 0; index < data.length; index += 4) {
+    const alpha = data[index + 3];
+    if (alpha < 20) continue;
+
+    const red = data[index];
+    const green = data[index + 1];
+    const blue = data[index + 2];
+    const luminance = 0.299 * red + 0.587 * green + 0.114 * blue;
+
+    if (luminance < 80) {
+      inkPixels += 1;
+    }
+  }
+
+  return inkPixels;
+}
+
+function hasValidSignatureDataUrl(dataUrl) {
+  return typeof dataUrl === "string" && dataUrl.startsWith("data:image/png;base64,") && dataUrl.length > 8000;
+}
+
+function createSignaturePad(canvas, options = {}) {
   const ctx = canvas.getContext("2d");
   let drawing = false;
-  let signed = false;
+  let lastPoint = null;
+  let strokeDistance = 0;
+  let activePointerId = null;
 
   function setupCanvas() {
     const ratio = Math.max(window.devicePixelRatio || 1, 1);
     const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * ratio;
-    canvas.height = rect.height * ratio;
+    canvas.width = Math.max(Math.floor(rect.width * ratio), 1);
+    canvas.height = Math.max(Math.floor(rect.height * ratio), 1);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.lineWidth = 3;
     ctx.strokeStyle = "#1f1d1b";
     drawBaseline();
+    notifyValidity();
   }
 
   function drawBaseline() {
@@ -323,32 +434,62 @@ function createSignaturePad(canvas) {
     };
   }
 
+  function hasValidSignature() {
+    return (
+      strokeDistance >= SIGNATURE_MIN_STROKE_DISTANCE &&
+      countInkPixels(ctx, canvas) >= SIGNATURE_MIN_INK_PIXELS
+    );
+  }
+
+  function notifyValidity() {
+    options.onValidityChange?.(hasValidSignature());
+  }
+
   function start(event) {
+    if (activePointerId !== null && activePointerId !== event.pointerId) return;
     event.preventDefault();
+    canvas.setPointerCapture?.(event.pointerId);
+    activePointerId = event.pointerId;
     drawing = true;
-    signed = true;
-    const point = getPoint(event);
+    lastPoint = getPoint(event);
     ctx.beginPath();
-    ctx.moveTo(point.x, point.y);
+    ctx.moveTo(lastPoint.x, lastPoint.y);
   }
 
   function move(event) {
-    if (!drawing) return;
+    if (!drawing || activePointerId !== event.pointerId) return;
     event.preventDefault();
     const point = getPoint(event);
+    if (lastPoint) {
+      strokeDistance += Math.hypot(point.x - lastPoint.x, point.y - lastPoint.y);
+    }
     ctx.lineTo(point.x, point.y);
     ctx.stroke();
+    lastPoint = point;
+    notifyValidity();
   }
 
-  function stop() {
+  function stop(event) {
+    if (activePointerId !== null && event?.pointerId !== undefined && activePointerId !== event.pointerId) {
+      return;
+    }
     drawing = false;
+    lastPoint = null;
+    activePointerId = null;
+    notifyValidity();
   }
 
   function clear() {
-    const rect = canvas.getBoundingClientRect();
-    ctx.clearRect(0, 0, rect.width, rect.height);
-    signed = false;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+    strokeDistance = 0;
+    drawing = false;
+    lastPoint = null;
+    activePointerId = null;
     drawBaseline();
+    notifyValidity();
   }
 
   setupCanvas();
@@ -361,7 +502,8 @@ function createSignaturePad(canvas) {
 
   return {
     clear,
-    hasSignature: () => signed,
+    hasValidSignature,
+    getDataUrl: () => canvas.toDataURL("image/png"),
   };
 }
 
